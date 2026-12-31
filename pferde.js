@@ -8,7 +8,7 @@
   const KEY = "pferde";
   const SIDE = 6; // Seitenkarten (Reihen 1 bis 6)
   const GOAL = SIDE + 1; // Ziel ist Reihe 7
-  const BETS = [1, 2, 3, 4, 5];
+  const BETS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"]; // ohne Ass, die Asse laufen
   const NAMES = { B: "Bube", D: "Dame", K: "König", A: "Ass" };
 
@@ -106,7 +106,8 @@
       html.fit .pr-pick .pc { margin: 0; width: min(21vw, 15dvh, 130px); height: auto; aspect-ratio: 58 / 84; font-size: min(6vw, 4.4dvh, 2.4rem); transition: transform .15s; }
       .pr-pick.on .pc { box-shadow: 0 0 0 4px #f0b429, 0 0 18px #f0b429; transform: translateY(-4px); }
       .pr-pick small { font-size: clamp(.7rem, 1.7dvh, .9rem); opacity: .8; text-align: center; line-height: 1.25; min-height: 1.25em; }
-      .pr-sips { display: flex; justify-content: center; gap: clamp(6px, 2vw, 12px); flex-wrap: wrap; }
+      .pr-sips { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; gap: clamp(6px, 1.4dvh, 12px) clamp(6px, 2vw, 12px); }
+      @media (min-aspect-ratio: 6/5) { .pr-sips { grid-template-columns: repeat(10, auto); } .bf .pr-sips .btn { width: clamp(42px, 7.6vw, 64px); min-width: 0; padding-left: 0; padding-right: 0; } .pr-sips .btn small { display: none; } }
       .pr-sips .btn { min-width: 0; width: clamp(48px, 15vw, 76px); padding: clamp(8px, 1.6dvh, 14px) 0; font-size: clamp(1.1rem, 3dvh, 1.5rem); display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
       .pr-sips .btn small { font-size: .55em; opacity: .8; font-weight: 600; }
       .pr-hint { margin: 0; text-align: center; opacity: .8; font-size: clamp(.85rem, 2dvh, 1.05rem); }
@@ -202,10 +203,10 @@
     if (s.sideOpen < SIDE && Math.min(...s.pos) > s.sideOpen) s.sidePending = true;
   }
 
-  // Bot-Einsatz: irgendein Pferd, meistens 1 bis 3 Schlucke
+  // Bot-Einsatz: irgendein Pferd, meistens 1 bis 3 Schlucke, selten bis 10
   function botBet() {
     const r = Math.random();
-    return { suit: Math.floor(Math.random() * 4), n: r < 0.3 ? 1 : r < 0.6 ? 2 : r < 0.82 ? 3 : r < 0.94 ? 4 : 5 };
+    return { suit: Math.floor(Math.random() * 4), n: r < 0.25 ? 1 : r < 0.5 ? 2 : r < 0.68 ? 3 : r < 0.8 ? 4 : r < 0.88 ? 5 : 6 + Math.floor(Math.random() * 5) };
   }
 
   // --- Ansicht ---
@@ -284,7 +285,7 @@
       phase: t("So geht Pferderennen"),
       title: t("Setzt auf ein Ass und feuert es an!"),
       body: `<ol class="za-intro">
-          <li>${t("Die vier <b>Asse</b> sind die Pferde. Jeder setzt <b>1 bis 5 Schlucke</b> auf eins.")}</li>
+          <li>${t("Die vier <b>Asse</b> sind die Pferde. Jeder setzt <b>1 bis 10 Schlucke</b> auf eins.")}</li>
           <li>${t("Karte für Karte wird der Stapel umgedreht. Das Ass mit <b>derselben Farbe</b> rückt ein Feld vor.")}</li>
           <li>${t("Neben der Bahn liegen {n} verdeckte Karten. Haben <b>alle Pferde</b> eine Reihe erreicht, wird ihre Karte umgedreht und das Pferd mit dieser Farbe muss <b>ein Feld zurück</b>.", { n: SIDE })}</li>
           <li>${t("Wer aufs Siegerpferd gesetzt hat, <b>verteilt das Doppelte</b>. Alle anderen trinken ihren Einsatz.")}</li>
@@ -411,12 +412,12 @@
     fit: true,
     rules: [
       "Die vier Asse sind die Pferde und stehen am Start. Neben der Bahn liegen 6 verdeckte Seitenkarten, eine pro Reihe.",
-      "Vor dem Rennen setzt jeder 1 bis 5 Schlucke auf ein Pferd (eine Farbe). Auf einem Handy reihum, mit mehreren Handys jeder am eigenen.",
+      "Vor dem Rennen setzt jeder 1 bis 10 Schlucke auf ein Pferd (eine Farbe). Auf einem Handy reihum, mit mehreren Handys jeder am eigenen.",
       "Dann wird Karte für Karte vom Stapel umgedreht. Das Ass mit derselben Farbe rückt ein Feld vor.",
       "Haben alle vier Pferde eine Reihe erreicht, wird die Seitenkarte dieser Reihe umgedreht. Das Pferd mit ihrer Farbe muss ein Feld zurück.",
       "Wer zuerst durchs Ziel (nach Reihe 6) läuft, gewinnt. Wer auf dieses Pferd gesetzt hat, verteilt das Doppelte seines Einsatzes. Alle anderen trinken ihren Einsatz.",
       "Mit „Automatisch“ dreht die App die Karten alleine um, ihr müsst nur noch anfeuern.",
-      "Bots setzen selbst, irgendwo zwischen 1 und 5 Schlucken.",
+      "Bots setzen selbst, irgendwo zwischen 1 und 10 Schlucken.",
     ],
 
     setup(players) {
